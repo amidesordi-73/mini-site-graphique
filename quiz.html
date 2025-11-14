@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz : Choisir le bon graphique</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans">
+  <div class="max-w-2xl mx-auto p-6">
+    <h1 class="text-2xl font-bold text-center mb-4">Quiz : Secteur ou Histogramme ?</h1>
+    <p class="text-center text-sm text-gray-600 mb-4">Répondez à chaque situation en choisissant le bon type de graphique.</p>
+
+    <div id="progress" class="text-center font-semibold mb-6">Question 1 sur 20</div>
+
+    <div id="questionContainer" class="bg-white p-6 rounded shadow mb-4 text-lg text-center"></div>
+
+    <div class="flex justify-center gap-6 mb-4">
+      <button onclick="checkAnswer('secteur')" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">📊 Secteur</button>
+      <button onclick="checkAnswer('histogramme')" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">📉 Histogramme</button>
+    </div>
+
+    <div id="feedback" class="text-center font-medium mb-6"></div>
+
+    <div class="flex justify-center gap-4">
+      <button onclick="nextQuestion()" id="nextBtn" class="bg-gray-300 text-black px-4 py-2 rounded hover:bg-gray-400">➡️ Nouvelle question</button>
+      <button onclick="showResults()" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">📋 Valider mes réponses</button>
+      <a href="index.html" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700">🏠 Retour à l'accueil</a>
+    </div>
+
+    <div id="resultsContainer" class="mt-6 hidden text-center text-lg font-semibold"></div>
+  </div>
+
+<script>
+const questions = [
+  { text: "Répartition du budget d'une association", answer: "secteur" },
+  { text: "Pourcentage des réponses à un sondage", answer: "secteur" },
+  { text: "Répartition des dépenses d’un foyer", answer: "secteur" },
+  { text: "Proportion des types de documents traités", answer: "secteur" },
+  { text: "Répartition des absences par motif", answer: "secteur" },
+  { text: "Parts de marché de différentes entreprises", answer: "secteur" },
+  { text: "Répartition d’un budget en catégories", answer: "secteur" },
+  { text: "Part des ventes par gamme de produits", answer: "secteur" },
+  { text: "Répartition d’un effectif par service", answer: "secteur" },
+  { text: "Part des types d’interventions effectuées", answer: "secteur" },
+  { text: "Pourcentage de satisfaction client", answer: "secteur" },
+  { text: "Part des canaux de communication utilisés", answer: "secteur" },
+  { text: "Répartition des langues parlées", answer: "secteur" },
+  { text: "Part des types d’énergie consommée", answer: "secteur" },
+  { text: "Répartition des postes dans une entreprise", answer: "secteur" },
+  { text: "Types de contrats dans une société", answer: "secteur" },
+  { text: "Répartition d’un menu alimentaire", answer: "secteur" },
+  { text: "Types d’achats réalisés dans un foyer", answer: "secteur" },
+  { text: "Répartition de l’utilisation du temps", answer: "secteur" },
+  { text: "Répartition des sources de financement", answer: "secteur" },
+  { text: "Nombre de ventes par mois", answer: "histogramme" },
+  { text: "Comparaison des notes de plusieurs élèves", answer: "histogramme" },
+  { text: "Évolution du nombre de visiteurs par semaine", answer: "histogramme" },
+  { text: "Nombre d’appels reçus chaque jour", answer: "histogramme" },
+  { text: "Temps passé sur différents logiciels", answer: "histogramme" },
+  { text: "Durée des appels selon les jours", answer: "histogramme" },
+  { text: "Nombre d’articles vendus par produit", answer: "histogramme" },
+  { text: "Statistiques d’utilisation d’un service", answer: "histogramme" },
+  { text: "Nombre d’élèves par classe", answer: "histogramme" },
+  { text: "Quantité de papier utilisé par mois", answer: "histogramme" },
+  { text: "Comparaison de performance entre équipes", answer: "histogramme" },
+  { text: "Nombre de plaintes par semaine", answer: "histogramme" },
+  { text: "Évolution du trafic sur un site", answer: "histogramme" },
+  { text: "Nombre de projets réalisés par service", answer: "histogramme" },
+  { text: "Statistiques d’absences par jour", answer: "histogramme" },
+  { text: "Comparaison de salaires par département", answer: "histogramme" },
+  { text: "Nombre de documents traités par mois", answer: "histogramme" },
+  { text: "Évolution du chiffre d'affaires", answer: "histogramme" },
+  { text: "Nombre de colis livrés chaque jour", answer: "histogramme" },
+  { text: "Taux de réponse par canal de contact", answer: "histogramme" }
+];
+
+let remaining = [...questions];
+let score = 0;
+let total = 0;
+let answered = [];
+
+function loadQuestion() {
+  if (remaining.length === 0 || total >= 20) {
+    document.getElementById("questionContainer").textContent = "🎉 Vous avez terminé toutes les questions !";
+    document.getElementById("nextBtn").disabled = true;
+    return;
+  }
+
+  const index = Math.floor(Math.random() * remaining.length);
+  const question = remaining[index];
+  currentQuestion = question;
+  document.getElementById("questionContainer").textContent = question.text;
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("progress").textContent = `Question ${total + 1} sur 20`;
+}
+
+function checkAnswer(choice) {
+  if (!currentQuestion) return;
+  const feedback = document.getElementById("feedback");
+  if (choice === currentQuestion.answer) {
+    feedback.textContent = "✅ Bonne réponse !";
+    feedback.className = "text-green-600 text-center font-medium mb-6";
+    score++;
+  } else {
+    feedback.textContent = "❌ Mauvaise réponse.";
+    feedback.className = "text-red-600 text-center font-medium mb-6";
+  }
+  answered.push({ ...currentQuestion, user: choice });
+  remaining = remaining.filter(q => q !== currentQuestion);
+  total++;
+}
+
+function nextQuestion() {
+  if (total >= 20) {
+    document.getElementById("nextBtn").disabled = true;
+    document.getElementById("feedback").textContent = "🎉 Vous avez répondu aux 20 questions.";
+    return;
+  }
+  loadQuestion();
+}
+
+function showResults() {
+  const container = document.getElementById("resultsContainer");
+  container.classList.remove("hidden");
+  container.innerHTML = `
+    <p class="mb-4">Vous avez obtenu ${score} / 20</p>
+    <ul class="text-left text-sm max-h-60 overflow-y-auto mx-auto w-fit">
+      ${answered.map((q, i) => `
+        <li class="mb-1">
+          ${i+1}. ${q.text}<br>
+          ➤ Votre réponse : ${q.user} – ${q.user === q.answer ? '<span class="text-green-600">Bonne réponse</span>' : '<span class="text-red-600">Mauvaise réponse</span>'}
+        </li>`).join("")}
+    </ul>
+  `;
+}
+
+let currentQuestion = null;
+loadQuestion();
+</script>
+</body>
+</html>
